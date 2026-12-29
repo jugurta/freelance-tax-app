@@ -1,0 +1,8 @@
+node_modules
+.nuxt
+.output
+dist
+.env
+playwright-report
+test-results
+.idea

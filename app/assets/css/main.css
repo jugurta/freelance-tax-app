@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --ui-bg: #f8fafc;
+  --ui-bg-elevated: #f1f5f9;
+}
+
+.dark {
+  --ui-bg: #0b1120;
+  --ui-bg-elevated: #111c33;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
