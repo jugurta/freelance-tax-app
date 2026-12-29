@@ -47,6 +47,8 @@ jobs:
         with:
           name: nuxt-output
           path: .output
+          include-hidden-files: true
+          if-no-files-found: error
 
   e2e:
     runs-on: ubuntu-latest
