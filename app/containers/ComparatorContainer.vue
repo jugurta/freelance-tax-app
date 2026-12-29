@@ -68,8 +68,8 @@ onBeforeUnmount(() => {
         Comparateur multi-régimes
       </h1>
       <p class="text-sm text-muted mt-1">
-        Comparez côte à côte Micro-BNC, EURL à l’IS, SASU à l’IS et SASU à l’IR à chiffre
-        d’affaires et charges identiques.
+        Comparez côte à côte Micro-BNC, EURL à l’IS, SASU à l’IS et SASU à l’IR à chiffre d’affaires
+        et charges identiques.
       </p>
     </div>
 
@@ -86,7 +86,11 @@ onBeforeUnmount(() => {
       :model-value="store.input"
       :presets="presets"
       :show-regime-selector="false"
+      :tjm="store.tjm"
+      :worked-days="store.workedDays"
       @update:model-value="onInputUpdate"
+      @update:tjm="store.setTjm"
+      @update:worked-days="store.setWorkedDays"
       @apply-preset="onApplyPreset"
     />
 

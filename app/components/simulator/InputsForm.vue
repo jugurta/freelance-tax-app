@@ -11,10 +11,14 @@ const props = defineProps<{
   modelValue: SimulationInput
   presets: PresetOption[]
   showRegimeSelector?: boolean
+  tjm?: number | null
+  workedDays?: number | null
 }>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: SimulationInput]
+  'update:tjm': [value: number | null]
+  'update:workedDays': [value: number | null]
   'apply-preset': [key: string]
 }>()
 
@@ -43,6 +47,49 @@ function updateNumberField(key: keyof SimulationInput, raw: string | number) {
   const num = Number(raw)
   if (!Number.isFinite(num)) return
   updateField(key, num as never)
+}
+
+function parseOptionalNonNegative(raw: string | number | null | undefined): number | null {
+  if (raw === '' || raw === null || raw === undefined) return null
+  const num = Number(raw)
+  if (!Number.isFinite(num) || num < 0) return null
+  return num
+}
+
+const isRevenueFromTjm = computed(
+  () =>
+    props.tjm !== null &&
+    props.tjm !== undefined &&
+    props.tjm > 0 &&
+    props.workedDays !== null &&
+    props.workedDays !== undefined &&
+    props.workedDays > 0,
+)
+
+function onTjmUpdate(raw: string | number) {
+  const nextTjm = parseOptionalNonNegative(raw)
+  emit('update:tjm', nextTjm)
+  const currentDays = props.workedDays ?? null
+  if (nextTjm !== null && nextTjm > 0 && currentDays !== null && currentDays > 0) {
+    updateField('revenue', Math.round(nextTjm * currentDays))
+  }
+}
+
+function onWorkedDaysUpdate(raw: string | number) {
+  const nextDays = parseOptionalNonNegative(raw)
+  emit('update:workedDays', nextDays)
+  const currentTjm = props.tjm ?? null
+  if (currentTjm !== null && currentTjm > 0 && nextDays !== null && nextDays > 0) {
+    updateField('revenue', Math.round(currentTjm * nextDays))
+  }
+}
+
+function onRevenueUpdate(raw: string | number) {
+  const num = Number(raw)
+  if (!Number.isFinite(num)) return
+  emit('update:tjm', null)
+  emit('update:workedDays', null)
+  updateField('revenue', num)
 }
 </script>
 
@@ -91,6 +138,39 @@ function updateNumberField(key: keyof SimulationInput, raw: string | number) {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="space-y-1.5">
+          <label for="input-tjm" class="text-sm font-medium block">TJM (€ / jour)</label>
+          <UInput
+            id="input-tjm"
+            data-testid="input-tjm"
+            type="number"
+            min="0"
+            step="50"
+            placeholder="ex. 600"
+            class="w-full tabular-nums"
+            :model-value="tjm ?? undefined"
+            @update:model-value="onTjmUpdate($event)"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="input-worked-days" class="text-sm font-medium block">
+            Jours travaillés / an
+          </label>
+          <UInput
+            id="input-worked-days"
+            data-testid="input-worked-days"
+            type="number"
+            min="0"
+            max="365"
+            step="1"
+            placeholder="ex. 200"
+            class="w-full tabular-nums"
+            :model-value="workedDays ?? undefined"
+            @update:model-value="onWorkedDaysUpdate($event)"
+          />
+        </div>
+
+        <div class="space-y-1.5">
           <label for="input-revenue" class="text-sm font-medium block">
             Chiffre d’affaires HT (€ / an)
           </label>
@@ -102,8 +182,11 @@ function updateNumberField(key: keyof SimulationInput, raw: string | number) {
             step="1000"
             class="w-full tabular-nums"
             :model-value="modelValue.revenue"
-            @update:model-value="updateNumberField('revenue', $event)"
+            @update:model-value="onRevenueUpdate($event)"
           />
+          <p v-if="isRevenueFromTjm" class="text-xs text-muted tabular-nums">
+            Calculé automatiquement ({{ tjm }} € × {{ workedDays }} j)
+          </p>
         </div>
 
         <div class="space-y-1.5">

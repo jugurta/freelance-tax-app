@@ -97,8 +97,8 @@ onBeforeUnmount(() => {
           Simulateur fiscal freelance
         </h1>
         <p class="text-sm text-muted mt-1">
-          Estimez votre reste à vivre net en Micro-BNC, EURL à l’IS, SASU à l’IS ou SASU à l’IR
-          avec trace de calcul complète.
+          Estimez votre reste à vivre net en Micro-BNC, EURL à l’IS, SASU à l’IS ou SASU à l’IR avec
+          trace de calcul complète.
         </p>
       </div>
       <UButton
@@ -135,7 +135,11 @@ onBeforeUnmount(() => {
     <SimulatorInputsForm
       :model-value="store.input"
       :presets="presets"
+      :tjm="store.tjm"
+      :worked-days="store.workedDays"
       @update:model-value="onInputUpdate"
+      @update:tjm="store.setTjm"
+      @update:worked-days="store.setWorkedDays"
       @apply-preset="onApplyPreset"
     />
 

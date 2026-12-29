@@ -93,7 +93,22 @@ export const useSimulationStore = defineStore('simulation', () => {
     otherHouseholdIncome: 0,
   })
 
+  const tjm = ref<number | null>(null)
+  const workedDays = ref<number | null>(null)
   const hasInitialized = ref(false)
+
+  function setTjm(value: number | null) {
+    tjm.value = value
+  }
+
+  function setWorkedDays(value: number | null) {
+    workedDays.value = value
+  }
+
+  function clearTjmDays() {
+    tjm.value = null
+    workedDays.value = null
+  }
 
   function updateInput(patch: Partial<SimulationInput>) {
     input.value = { ...input.value, ...patch }
@@ -115,14 +130,21 @@ export const useSimulationStore = defineStore('simulation', () => {
 
   function reset() {
     input.value = { ...input.value, ...SIMULATION_PRESETS.micro_starter.input }
+    tjm.value = null
+    workedDays.value = null
     hasInitialized.value = true
   }
 
   return {
     input,
+    tjm,
+    workedDays,
     hasInitialized,
     updateInput,
     setRegime,
+    setTjm,
+    setWorkedDays,
+    clearTjmDays,
     applyPreset,
     reset,
   }
